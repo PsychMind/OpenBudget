@@ -1,0 +1,171 @@
+<!-- Before publishing: replace PsychMind (badges, clone commands, Pages URL, og:image) and PsychMind in plugin.toml. -->
+
+# Go budget · a Rune plugin for OpenCode Go
+
+A window plugin for **OpenCode (Rune)** that keeps your Go subscription in sight: a usage ring in
+the session header, a compact card on click, and a full dashboard that turns your wallet and your
+own sessions into one honest picture.
+
+[![test](https://github.com/PsychMind/OpenBudget/actions/workflows/test.yml/badge.svg)](https://github.com/PsychMind/OpenBudget/actions/workflows/test.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-8be28b.svg)](LICENSE)
+[![version](https://img.shields.io/badge/version-2.4.0-a78bfa.svg)](CHANGELOG.md)
+
+![The dashboard's Overview page](docs/img/dashboard.png)
+
+## What it adds
+
+- **A usage ring in the header.** It fills to this month's share and turns yellow or red at your
+  thresholds, with a `GO 32%` button beside it. A press opens a compact card.
+- **A composer pill and a titlebar pill.** The same ring and percentage above the composer, and at
+  the titlebar's end when the window draws one. Both open the dashboard.
+- **The compact card.** The 5-hour, weekly and monthly windows with meters, reset countdowns,
+  reset times, a day-long sparkline and a pace line ("At this rate, 68% by reset" or
+  "Holding at 32% for 3h").
+- **The dashboard.** Two pages:
+  - *Overview* — the month's usage with its forecast, six session figures (root sessions, prompts,
+    total tokens, active days, peak session hour, favorite model), a contribution grid and the
+    three windows.
+  - *Models* — the period's models ranked by tokens, each with its share, tokens and requests,
+    then the period's totals.
+- **Alerts.** One toast per window per reset when you cross your critical threshold or the limit.
+- **Settings.** Marker shape, 12/24-hour times, the pills, the model picker meter, history, pace,
+  the warning and critical thresholds, and the refresh interval.
+
+## Requirements
+
+- **OpenCode (Rune)** with plugin contract **1.15** or newer.
+- The **[`@rizal72/oc-budget`](https://github.com/rizal72/opencode-plugins)** server plugin. This
+  window half never reads a credential: the server half reads the wallet and answers the
+  `budget.snapshot` RPC.
+- The dashboard's session figures come from the app's local
+  `/api/experimental/session/stats` endpoint. On a build without it the card and the monthly
+  forecast still work, and the figures say why they are empty.
+
+## Install
+
+**1. Add the server half.** In `~/.config/opencode/opencode.json`, add it to the plugin list:
+
+```json
+{
+  "plugins": ["@rizal72/oc-budget"]
+}
+```
+
+**2. Add this plugin.** Clone it into Rune's plugins folder:
+
+```sh
+# macOS
+git clone https://github.com/PsychMind/OpenBudget.git \
+  "$HOME/Library/Application Support/rune-opencode/plugins/OpenBudget"
+
+# Linux
+git clone https://github.com/PsychMind/OpenBudget.git \
+  ~/.config/rune-opencode/plugins/OpenBudget
+
+# Windows (PowerShell)
+git clone https://github.com/PsychMind/OpenBudget.git "$env:APPDATA\rune-opencode\plugins\OpenBudget"
+```
+
+The folder must contain `plugin.toml`; its name does not matter.
+
+**3. Restart Rune and enable it.** Rune asks **"Enable plugin 'Go budget'?"** the first time it
+sees the plugin (or after its files change) — choose **Enable**. If the `GO` badge does not
+appear, open Settings › Plugins and check that **Go budget** is enabled.
+
+### Updating
+
+```sh
+cd "$HOME/Library/Application Support/rune-opencode/plugins/OpenBudget" && git pull
+```
+
+Restart Rune; if the envelope changed it asks you to enable the plugin again.
+
+## The dashboard
+
+![The Models page](docs/img/models.png)
+
+The Overview opens with the month's card: "Monthly 32% used", the status chip, the renewal date
+and where this pace lands ("On pace to hit the limit Dec 29"), then the chart.
+
+The chart has four things in it, and the legend names all four:
+
+| Legend | What it is |
+| --- | --- |
+| **Measured** | Solid green, from the snapshots this plugin saved while it ran. |
+| **Estimate** | Gray dashed, before the first saved snapshot: the month's average from 0% at the period's start to the first reading. |
+| **Forecast** | Amber dashed, from the current reading to the reset at this month's average pace. |
+| **Monthly limit** | The 100% rule. |
+
+The wallet reports only the current percentage, never a history, so nothing before the first
+saved snapshot can be measured. While the history is shorter than one chart column, the current
+reading is drawn as a dot.
+
+## Where the numbers come from
+
+- **Wallet** — the server half's `budget.snapshot` RPC, polled every 5 minutes, every minute near
+  the limit, on window focus and on demand.
+- **Local sessions** — `/api/experimental/session/stats` for the selected range (All / 30d / 7d)
+  and `/api/session` for session times. Re-read on every open and stamped "Session stats as of
+  9:41 PM"; a range change reuses a read under five minutes old. Sessions counts roots only
+  (subagents are excluded), and the peak hour is the hour your root sessions were last active.
+- **Recorded history** — up to 1,000 snapshots over seven days, kept in the plugin's store, for
+  the card's sparklines and the chart's measured line.
+
+Nothing leaves the machine. The plugin makes no outbound request of its own; the only external
+link is **Manage plan**, which opens `https://opencode.ai/console` in your browser.
+
+## Settings
+
+Settings › Plugins › Go budget (or the gear on the card):
+
+| Setting | Values |
+| --- | --- |
+| Header marker | Ring (this month's share) or dot (only its tone) |
+| Time format | 24-hour or 12-hour |
+| Composer pill | On, off |
+| Titlebar pill | On, off — shown only where the app draws a titlebar |
+| Model picker meter | On, off |
+| Usage history | On, off — the sparklines, the measured chart and the pace line |
+| Pace estimate | On, off — only the "at this rate" line |
+| Warning at | 50 / 60 / 75 / 85% |
+| Critical at | 85 / 90 / 95 / 100% |
+| Refresh interval | 1 to 30 minutes |
+
+## Commands
+
+- `/budget` or `mod+alt+g` opens the compact card as a dialog.
+- Clicking the header `GO` button opens the popover; the gear opens this plugin's settings page.
+
+## Development
+
+```sh
+node --check init.js
+node test.cjs
+```
+
+`test.cjs` loads `init.js` in a VM with a fake host and checks the cache, the retry backoff, the
+RPC fallback, the popover and dialog paths, the embedded-browser fallback, alerts, history, the
+chart scale, the pace wording, the dashboard's figures, ranges, heatmap and models, settings, the
+clock format and the commands — 91 checks, no dependencies. CI runs the same two commands.
+
+Files: `init.js` (the window half), `plugin.toml` (manifest), `icons/` (the ring, spinner and
+small glyphs), `test.cjs` (the harness), `docs/` (this project's GitHub Pages site).
+
+## Troubleshooting
+
+**No `GO` badge.** The server half is missing or the app has not restarted since you added it; or
+the plugin is disabled in Settings › Plugins.
+
+**`GO ?` or `GO !`.** `?` means the RPC failed, `!` means the wallet read failed. With a cached
+snapshot the numbers stay and the card shows the reason. Both retry with backoff.
+
+**The titlebar pill never appears.** Rune draws titlebar items only in windows that have a
+titlebar; this layout has none. The composer pill and the header button always work.
+
+**The dashboard says the session statistics are unavailable.** Your Rune build does not expose
+`/api/experimental/session/stats`; the wallet card, the forecast and the windows still work.
+
+## License
+
+MIT. The server half is [`@rizal72/oc-budget`](https://github.com/rizal72/opencode-plugins),
+also MIT, by its authors. This plugin is unofficial and not affiliated with OpenCode.

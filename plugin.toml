@@ -1,0 +1,30 @@
+id = "oc-budget-rune"
+name = "Go budget"
+version = "2.4.0"
+contract = "1.15"
+description = "Live OpenCode Go usage: pills, a dashboard with a monthly forecast, session figures, a contribution grid and a model breakdown, history, alerts and settings"
+entry = "init.js"
+authors = ["PsychMind"]
+homepage = "https://psychmind.github.io/OpenBudget/"
+license = "MIT"
+
+stores = [
+    { name = "settings" },
+    { name = "snapshot" },
+    { name = "history" },
+    { name = "alerts" },
+    { name = "stats" },
+]
+
+settings_search = [
+    { id = "go-budget.marker", page = "go-budget", title = "Header marker", description = "Ring or dot", keywords = "go usage marker ring dot" },
+    { id = "go-budget.time", page = "go-budget", title = "Time format", description = "24-hour or 12-hour", keywords = "go usage time clock 12 24" },
+    { id = "go-budget.pill", page = "go-budget", title = "Composer pill", description = "The pill above the composer", keywords = "go usage composer pill" },
+    { id = "go-budget.titlebar", page = "go-budget", title = "Titlebar pill", description = "The pill at the titlebar's end", keywords = "go usage titlebar pill" },
+    { id = "go-budget.meter", page = "go-budget", title = "Model picker meter", description = "This month's share in the model picker", keywords = "go usage model picker meter" },
+    { id = "go-budget.history", page = "go-budget", title = "Usage history", description = "Charts under the windows and the dashboard", keywords = "go usage history chart" },
+    { id = "go-budget.pace", page = "go-budget", title = "Pace estimate", description = "The projected share or time to the limit", keywords = "go usage pace forecast" },
+    { id = "go-budget.warn", page = "go-budget", title = "Warning at", description = "The share the marker turns yellow", keywords = "go usage warning threshold" },
+    { id = "go-budget.critical", page = "go-budget", title = "Critical at", description = "The share the marker turns red and warns", keywords = "go usage critical threshold" },
+    { id = "go-budget.refresh", page = "go-budget", title = "Refresh interval", description = "How often the wallet is read", keywords = "go usage refresh interval" },
+]

@@ -1,0 +1,36 @@
+# Changelog
+
+## 2.4.0
+
+- The dashboard opens from the composer and titlebar pills: an Overview page with the month's
+  forecast, six session figures, a contribution grid and the three windows, and a Models page
+  ranked by tokens.
+- The monthly chart separates measured snapshots from the estimate before them and the forecast
+  after them.
+- Session stats are re-read on every open and stamped with the time they were taken; sessions
+  count roots only, and the peak hour is named as session activity.
+- The dashboard's grid has a Less/More scale.
+
+## 2.3.0
+
+- Rings replace the old mark in both pills; the ring shows the month's share and spins while a
+  read is in flight.
+- The titlebar pill carries the bare percentage.
+
+## 2.2.0
+
+- The compact card's chart keeps the absolute share, fits the span its history covers, and draws
+  a warning rule; the pace line says when it is holding instead of repeating today's share.
+
+## 2.1.0
+
+- Settings page, the embedded-browser fallback, 12/24-hour times, the model picker meter,
+  history and alerts.
+
+## 2.0.0
+
+- Warm start, retry backoff, countdowns and the dashboard dialog.
+
+## 1.0.0
+
+- First release: the header badge, the popover card and the three windows.

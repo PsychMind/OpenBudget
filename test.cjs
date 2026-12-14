@@ -140,7 +140,7 @@ function boot(responder, options = {}) {
             }
             if (options.limits === "limited") {
               const clone = JSON.parse(JSON.stringify(limitsFixture));
-              clone.data.go.rolling = { percent: 20, limited: true, resetsAt: Date.now() + 3600e3 };
+              clone.data.go.monthly = { percent: 20, limited: true, resetsAt: Date.now() + 22 * 86400e3 };
               return { ok: true, status: 200, json: clone };
             }
             return { ok: true, status: 200, json: limitsFixture };
@@ -241,7 +241,6 @@ const settleSpin = (calls) => {
   check("A2 retry asks for force", a.calls.rpc[1] && a.calls.rpc[1][2].force === true);
   check("A2 snapshot cached", !!a.store.data.snapshot && !!a.store.data.snapshot.go);
   check("A2 history recorded", Array.isArray(a.store.data.history) && a.store.data.history.length === 1);
-  check("A2 model meter set", a.calls.goUsage.some((g) => g && g.monthly && g.monthly.percent === 30));
 
   // B. RpcAsync missing: the plain endpoint answers
   const b = boot((kind) => {
@@ -356,7 +355,6 @@ const settleSpin = (calls) => {
   );
   const warm = h.render();
   check("H warm start shows the cached GO 30%", warm && warm.args[1][1].args[0].text === "GO 30%");
-  check("H cached snapshot seeds the model meter", h.calls.goUsage.some((g) => g && g.monthly && g.monthly.percent === 30));
 
   // I. a critical window toasts once per reset
   const i = boot(() => high);
@@ -375,8 +373,8 @@ const settleSpin = (calls) => {
   const page = j.calls.settingsPages[0].render(j.view, {});
   const selects = byKind(page, "select");
   const switches = byKind(page, "switch");
-  check("J settings page draws selects and switches", selects.length === 5 && switches.length === 5, selects.length + " selects, " + switches.length + " switches");
-  check("J pace estimate is on by default", switches[4] && switches[4].args[0].checked === true);
+  check("J settings page draws selects and switches", selects.length === 5 && switches.length === 4, selects.length + " selects, " + switches.length + " switches");
+  check("J pace estimate is on by default", switches[3] && switches[3].args[0].checked === true);
   check(
     "J every select carries an anchor key",
     selects.every((select) => typeof select.args[0].key === "string" && select.args[0].key.startsWith("go-budget.")),
@@ -404,8 +402,6 @@ const settleSpin = (calls) => {
   check("J titlebar pill carries the ring", j.calls.titlebars[0].show().icon === "ring-30");
   j.calls.titlebars[0].run();
   check("J titlebar pill opens the dashboard", j.calls.dialogs.includes("dashboard"));
-  if (switches[2]) switches[2].args[0].onChange({ checked: false });
-  check("J model meter cleared", j.calls.goUsage[j.calls.goUsage.length - 1] === null);
 
   // K. command keybind and slash name
   const k = boot(() => good);
@@ -488,7 +484,7 @@ const settleSpin = (calls) => {
 
   // The pace line can be turned off from settings without losing the history chart.
   const lpage = l.calls.settingsPages[0].render(l.view, {});
-  const lpace = byKind(lpage, "switch")[4];
+  const lpace = byKind(lpage, "switch")[3];
   lpace.args[0].onChange({ checked: false });
   const offCard = l.calls.popovers[0].render(l.view, {});
   check(
@@ -660,10 +656,6 @@ const settleSpin = (calls) => {
     typeof p.store.data.snapshot.go.monthly.resetsAt === "string" &&
       p.store.data.snapshot.go.monthly.resetsAt.endsWith("Z"),
   );
-  check(
-    "P feeds the model meter",
-    p.calls.goUsage.some((g) => g && g.monthly && g.monthly.percent === 31),
-  );
   const pcard = p.calls.popovers[0].render(p.view, {});
   const pmanage = buttonText(pcard, "Manage");
   if (pmanage) await pmanage.args[0].onPress();
@@ -678,8 +670,10 @@ const settleSpin = (calls) => {
   }, { limits: "limited" });
   await tick();
   check(
-    "P2 a limited window reaches the meter",
-    p2.calls.goUsage.some((g) => g && g.rolling && g.rolling.limited === true),
+    "P2 a limited window turns the marker red",
+    byKind(p2.render(), "progressCircle").some(
+      (circle) => propsOf(circle).progress === "status-danger",
+    ),
   );
 
   // P3. signed in with no Go plan
@@ -688,7 +682,30 @@ const settleSpin = (calls) => {
   }, { limits: "noplan" });
   await tick();
   check("P3 no plan draws no badge", p3.render() === null);
-  check("P3 no plan clears the meter", p3.calls.goUsage[p3.calls.goUsage.length - 1] === null);
+
+  // Q. Pace estimate off removes the forecast from the dashboard too
+  const q = boot(() => good, { store: makeStore({ history }) });
+  await tick();
+  q.calls.pills[0].run({ sessionId: "ses", directory: "/tmp" });
+  await tick();
+  const qspec = q.calls.dialogSpecs.find((dialog) => dialog.id === "dashboard");
+  const qpage = q.calls.settingsPages[0].render(q.view, {});
+  const qpace = byKind(qpage, "switch")[3];
+  qpace.args[0].onChange({ checked: false });
+  const qdash = qspec.render(q.view, {});
+  const qwords = dashText(qdash);
+  check("Q pace off drops the pace line", !qwords.some((text) => text.startsWith("On pace")));
+  check("Q pace off drops the forecast legend", !qwords.includes("Forecast"));
+  check(
+    "Q pace off drops the forecast line",
+    byKind(qdash, "box").every((box) => propsOf(box).fill !== "status-warning"),
+  );
+  check(
+    "Q pace off keeps the measured chart",
+    byKind(qdash, "box").some((box) =>
+      String(propsOf(box).label || "").startsWith("Monthly usage"),
+    ),
+  );
 
   console.log(failures ? "\n" + failures + " check(s) failed" : "\nall checks passed");
   process.exitCode = failures ? 1 : 0;

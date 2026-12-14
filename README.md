@@ -28,8 +28,8 @@ own sessions into one honest picture.
   - *Models* — the period's models ranked by tokens, each with its share, tokens and requests,
     then the period's totals.
 - **Alerts.** One toast per window per reset when you cross your critical threshold or the limit.
-- **Settings.** Marker shape, 12/24-hour times, the pills, the model picker meter, history, pace,
-  the warning and critical thresholds, and the refresh interval.
+- **Settings.** Marker shape, 12/24-hour times, the pills, history, pace, the warning and
+  critical thresholds, and the refresh interval.
 
 ## Requirements
 
@@ -129,7 +129,6 @@ Settings › Plugins › Go budget (or the gear on the card):
 | Time format | 24-hour or 12-hour |
 | Composer pill | On, off |
 | Titlebar pill | On, off — shown only where the app draws a titlebar |
-| Model picker meter | On, off |
 | Usage history | On, off — the sparklines, the measured chart and the pace line |
 | Pace estimate | On, off — only the "at this rate" line |
 | Warning at | 50 / 60 / 75 / 85% |
@@ -151,7 +150,7 @@ node test.cjs
 `test.cjs` loads `init.js` in a VM with a fake host and checks the cache, the retry backoff, the
 RPC fallback, the popover and dialog paths, the embedded-browser fallback, alerts, history, the
 chart scale, the pace wording, the dashboard's figures, ranges, heatmap and models, settings, the
-clock format and the commands — 100 checks, no dependencies. CI runs the same two commands.
+clock format and the commands — 99 checks, no dependencies. CI runs the same two commands.
 
 Files: `init.js` (the window half), `plugin.toml` (manifest), `icons/` (the ring, spinner and
 small glyphs), `test.cjs` (the harness), `docs/` (this project's GitHub Pages site).

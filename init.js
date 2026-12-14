@@ -46,7 +46,6 @@ const DEFAULTS = Object.freeze({
     marker: "ring",
     composerPill: true,
     titlebar: false,
-    modelMeter: true,
     history: true,
     pace: true,
     timeFormat: "24",
@@ -224,7 +223,6 @@ module.exports = plugin.defineWindow((ctx) => {
             marker: raw.marker === "dot" ? "dot" : "ring",
             composerPill: raw.composerPill !== false,
             titlebar: raw.titlebar === true,
-            modelMeter: raw.modelMeter !== false,
             history: raw.history !== false,
             pace: raw.pace !== false,
             timeFormat: raw.timeFormat === "12" ? "12" : "24",
@@ -245,7 +243,6 @@ module.exports = plugin.defineWindow((ctx) => {
     function applySettings() {
         if (disposed) return;
         hour12 = settings().timeFormat === "12";
-        setModels(settings().modelMeter ? (go ? windowsOf(go) : null) : null);
         for (const handle of dynamic) {
             if (handle && typeof handle.Refresh === "function") handle.Refresh();
         }
@@ -335,13 +332,7 @@ module.exports = plugin.defineWindow((ctx) => {
         return "";
     }
 
-    function setModels(value) {
-        try {
-            Models.SetGoUsage(value);
-        } catch (caught) {
-            // The picker may not be mounted yet; the next refresh tries again.
-        }
-    }
+
 
     function publish() {
         if (disposed) return;
@@ -637,14 +628,12 @@ module.exports = plugin.defineWindow((ctx) => {
                     remember();
                     recordHistory();
                     checkAlerts();
-                    setModels(settings().modelMeter ? windowsOf(go) : null);
                     publish();
                     return "ok";
                 }
                 // Signed in, but this workspace has no Go plan.
                 go = null;
                 cacheValue.Set(null);
-                setModels(null);
                 publish();
                 return "ok";
             }
@@ -673,7 +662,6 @@ module.exports = plugin.defineWindow((ctx) => {
             remember();
             recordHistory();
             checkAlerts();
-            setModels(settings().modelMeter ? windowsOf(go) : null);
             publish();
             return "ok";
         }
@@ -686,7 +674,6 @@ module.exports = plugin.defineWindow((ctx) => {
         go = null;
         error = "";
         cacheValue.Set(null);
-        setModels(null);
         publish();
         return "ok";
     }
@@ -1416,6 +1403,7 @@ module.exports = plugin.defineWindow((ctx) => {
         const height = 168;
         const maxShare = 150;
         const columns = 220;
+        const pace = settings().pace;
         const y = (share) =>
             Math.round((Math.max(0, Math.min(maxShare, share)) / maxShare) * (height - 1));
         const span = Math.max(1, window.resetAt - window.start);
@@ -1426,6 +1414,11 @@ module.exports = plugin.defineWindow((ctx) => {
         for (let index = 0; index < columns; index += 1) {
             const at = window.start + (index / (columns - 1)) * span;
             if (at > window.now) {
+                // With Pace estimate off there is no forecast; the measured line ends at now.
+                if (!pace) {
+                    cells.push(ui.col({ grow: 1, h: "full", justify: "end" }));
+                    continue;
+                }
                 // A forecast is dashed: draw two columns, skip three.
                 if (index % 4 === 0) {
                     cells.push(ui.col({ grow: 1, h: "full", justify: "end" }));
@@ -1493,7 +1486,7 @@ module.exports = plugin.defineWindow((ctx) => {
 
         const labels = [];
         let highlight = -1;
-        if (window.crossing) {
+        if (pace && window.crossing) {
             highlight = Math.round(
                 ((window.crossing - window.start) / span) * 4,
             );
@@ -1544,9 +1537,11 @@ module.exports = plugin.defineWindow((ctx) => {
                             (window.recorded.length
                                 ? "from recorded snapshots"
                                 : "from the month average") +
-                            ", forecast " +
-                            Math.round(window.projected) +
-                            "% at the reset",
+                            (pace
+                                ? ", forecast " +
+                                  Math.round(window.projected) +
+                                  "% at the reset"
+                                : ""),
                     },
                     [...grid, ui.row({ gap: 0, align: "end", h: "full", w: "full" }, cells)],
                 ),
@@ -1606,16 +1601,18 @@ module.exports = plugin.defineWindow((ctx) => {
                             ),
                         ]),
                         ui.row({ gap: 0, align: "center", wrap: true }, [
-                            ui.text("Go usage · Renews " + renew + " · ", {
+                            ui.text("Go usage · Renews " + renew + (settings().pace ? " · " : ""), {
                                 size: 11.5,
                                 color: "text-weak",
                             }),
-                            ui.text(pace, {
-                                size: 11.5,
-                                weight: window.crossing ? "medium" : "regular",
-                                color: window.crossing ? "status-warning" : "text-weak",
-                            }),
-                        ]),
+                            settings().pace
+                                ? ui.text(pace, {
+                                      size: 11.5,
+                                      weight: window.crossing ? "medium" : "regular",
+                                      color: window.crossing ? "status-warning" : "text-weak",
+                                  })
+                                : null,
+                        ].filter(Boolean)),
                     ]),
                     ui.button({
                         text: "My usage",
@@ -1635,9 +1632,9 @@ module.exports = plugin.defineWindow((ctx) => {
                     ui.row({ gap: 14, align: "center", wrap: true }, [
                         legendItem("status-success", "Measured"),
                         legendItem("text-weaker", "Estimate"),
-                        legendItem("status-warning", "Forecast"),
+                        settings().pace ? legendItem("status-warning", "Forecast") : null,
                         legendItem("text-weaker", "Monthly limit"),
-                    ]),
+                    ].filter(Boolean)),
                 ]),
             ],
         );
@@ -2345,12 +2342,6 @@ module.exports = plugin.defineWindow((ctx) => {
                     keywords: "go usage titlebar",
                 },
                 {
-                    id: "go-budget.meter",
-                    title: "Model picker meter",
-                    description: "A Go usage meter in the model picker header",
-                    keywords: "go usage model picker meter",
-                },
-                {
                     id: "go-budget.history",
                     title: "Usage history",
                     description: "A week of snapshots and a sparkline per window",
@@ -2449,19 +2440,6 @@ module.exports = plugin.defineWindow((ctx) => {
                             ),
                             ui.settingsRow(
                                 {
-                                    id: "go-budget.meter",
-                                    title: "Model picker meter",
-                                    description:
-                                        "Show this month's share beside the OpenCode Go heading in the model picker.",
-                                },
-                                ui.switch({
-                                    checked: config.modelMeter,
-                                    onChange: (event) =>
-                                        setSetting({ modelMeter: !!event.checked }),
-                                }),
-                            ),
-                            ui.settingsRow(
-                                {
                                     id: "go-budget.history",
                                     title: "Usage history",
                                     description:
@@ -2477,7 +2455,7 @@ module.exports = plugin.defineWindow((ctx) => {
                                     id: "go-budget.pace",
                                     title: "Pace estimate",
                                     description:
-                                        "Project the share, or the time to the limit, under each graph.",
+                                        "Draw the forecast on the dashboard, and the pace line under each graph.",
                                 },
                                 ui.switch({
                                     checked: config.pace,

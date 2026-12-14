@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.1
+
+- Pace estimate now also removes the dashboard forecast: its line, its legend entry and the
+  "on pace" sentence. With it off the chart ends at the measured line.
+- The model picker meter setting is gone. Rune draws its own Go percentage beside the OpenCode Go
+  heading, so the plugin's meter could never be seen or hidden; it no longer ships one.
+
 ## 2.5.0
 
 - No second plugin needed: the window half reads the app's own

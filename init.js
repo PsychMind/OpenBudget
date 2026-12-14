@@ -177,6 +177,8 @@ module.exports = plugin.defineWindow((ctx) => {
     let rpcError = false;   // the request failed rather than the wallet
     let readAt = 0;
     let snapshotAt = 0;
+    let usageURL = "";      // the workspace's own console page, when the app reports one
+    let limitsAvailable = true; // false once the app says it has no limits endpoint
     let directory = "";
     let disposed = false;
     let reading = false;
@@ -407,8 +409,9 @@ module.exports = plugin.defineWindow((ctx) => {
                 const timeout = new Promise((resolve) => {
                     task.delay(BROWSER_TIMEOUT_SECONDS, () => resolve(null));
                 });
+                const target = usageURL || CONSOLE_URL;
                 const tab = await Promise.race([
-                    Browser.OpenAsync({ url: CONSOLE_URL }),
+                    Browser.OpenAsync({ url: target }),
                     timeout,
                 ]);
                 if (tab) return;
@@ -416,7 +419,9 @@ module.exports = plugin.defineWindow((ctx) => {
         } catch (caught) {
             // An unavailable side region falls through to the system browser.
         }
-        if (System && typeof System.OpenExternal === "function") System.OpenExternal(CONSOLE_URL);
+        if (System && typeof System.OpenExternal === "function") {
+            System.OpenExternal(usageURL || CONSOLE_URL);
+        }
     }
 
     function closeChrome() {
@@ -465,6 +470,43 @@ module.exports = plugin.defineWindow((ctx) => {
 
     function money(value) {
         return "$" + value.toFixed(2);
+    }
+
+    /** The app reports the Go windows itself; no server plugin is needed for them. */
+    async function probeUsage() {
+        if (!limitsAvailable) return null;
+        try {
+            const response = await Server.RequestAsync(
+                "GET",
+                "/api/experimental/usage/limits",
+                undefined,
+                { timeout: RPC_TIMEOUT },
+            );
+            // An old build without the route: stop asking every cycle.
+            if (response && response.status === 404) limitsAvailable = false;
+            return response;
+        } catch (caught) {
+            return { ok: false, status: 0, error: message(caught), text: "" };
+        }
+    }
+
+    function normalizeGo(raw) {
+        const next = {};
+        for (const key of ["rolling", "weekly", "monthly"]) {
+            const value = raw && raw[key];
+            if (!value || typeof value.percent !== "number") continue;
+            const at =
+                typeof value.resetsAt === "number"
+                    ? value.resetsAt
+                    : Date.parse(value.resetsAt) || 0;
+            next[key] = {
+                percent: value.percent,
+                limited: !!value.limited,
+                status: value.limited || value.percent >= 100 ? "rate-limited" : "ok",
+                resetsAt: at ? new Date(at).toISOString() : "",
+            };
+        }
+        return next;
     }
 
     async function request(force) {
@@ -574,6 +616,40 @@ module.exports = plugin.defineWindow((ctx) => {
 
     /** Reads the snapshot. `ok` means the answer needs no retry, even when no wallet is connected. */
     async function refresh(force) {
+        const local = await probeUsage();
+        if (local && local.ok && local.json) {
+            const data = local.json.data || local.json;
+            if (data && data.go !== undefined) {
+                const url =
+                    data.workspace && typeof data.workspace.usageURL === "string"
+                        ? data.workspace.usageURL
+                        : "";
+                const next = data.go ? normalizeGo(data.go) : {};
+                const windows = next.rolling || next.weekly || next.monthly;
+                usageURL = url;
+                zen = null;
+                snapshotAt = Date.now();
+                readAt = snapshotAt;
+                error = "";
+                rpcError = false;
+                if (windows) {
+                    go = next;
+                    remember();
+                    recordHistory();
+                    checkAlerts();
+                    setModels(settings().modelMeter ? windowsOf(go) : null);
+                    publish();
+                    return "ok";
+                }
+                // Signed in, but this workspace has no Go plan.
+                go = null;
+                cacheValue.Set(null);
+                setModels(null);
+                publish();
+                return "ok";
+            }
+        }
+
         const response = await request(force);
         if (!response.ok) {
             const reason = response.error || response.text || "HTTP " + response.status;

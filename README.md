@@ -8,7 +8,7 @@ own sessions into one honest picture.
 
 [![test](https://github.com/PsychMind/OpenBudget/actions/workflows/test.yml/badge.svg)](https://github.com/PsychMind/OpenBudget/actions/workflows/test.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-8be28b.svg)](LICENSE)
-[![version](https://img.shields.io/badge/version-2.4.0-a78bfa.svg)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-2.5.0-a78bfa.svg)](CHANGELOG.md)
 
 ![The dashboard's Overview page](docs/img/dashboard.png)
 
@@ -33,25 +33,19 @@ own sessions into one honest picture.
 
 ## Requirements
 
-- **OpenCode (Rune)** with plugin contract **1.15** or newer.
-- The **[`@rizal72/oc-budget`](https://github.com/rizal72/opencode-plugins)** server plugin. This
-  window half never reads a credential: the server half reads the wallet and answers the
-  `budget.snapshot` RPC.
+- **OpenCode (Rune)** with plugin contract **1.15** or newer, signed in to OpenCode Go. The app
+  reports the Go windows itself, so no second plugin is required.
+- Optionally, **[`@rizal72/oc-budget`](https://github.com/rizal72/opencode-plugins)**: this
+  window half reads the app's own limits first and only falls back to that server plugin's
+  `budget.snapshot` RPC when the route is missing. With it installed you also get the Zen
+  credit; without it everything else works.
 - The dashboard's session figures come from the app's local
   `/api/experimental/session/stats` endpoint. On a build without it the card and the monthly
   forecast still work, and the figures say why they are empty.
 
 ## Install
 
-**1. Add the server half.** In `~/.config/opencode/opencode.json`, add it to the plugin list:
-
-```json
-{
-  "plugins": ["@rizal72/oc-budget"]
-}
-```
-
-**2. Add this plugin.** Clone it into Rune's plugins folder:
+**1. Clone it into Rune's plugins folder:**
 
 ```sh
 # macOS
@@ -68,9 +62,18 @@ git clone https://github.com/PsychMind/OpenBudget.git "$env:APPDATA\rune-opencod
 
 The folder must contain `plugin.toml`; its name does not matter.
 
-**3. Restart Rune and enable it.** Rune asks **"Enable plugin 'Go budget'?"** the first time it
+**2. Restart Rune and enable it.** Rune asks **"Enable plugin 'Go budget'?"** the first time it
 sees the plugin (or after its files change) — choose **Enable**. If the `GO` badge does not
 appear, open Settings › Plugins and check that **Go budget** is enabled.
+
+That is the whole install. The server half is optional — add it to the plugin list in
+`~/.config/opencode/opencode.json` if you also want the Zen credit:
+
+```json
+{
+  "plugins": ["@rizal72/oc-budget"]
+}
+```
 
 ### Updating
 
@@ -102,8 +105,9 @@ reading is drawn as a dot.
 
 ## Where the numbers come from
 
-- **Wallet** — the server half's `budget.snapshot` RPC, polled every 5 minutes, every minute near
-  the limit, on window focus and on demand.
+- **Wallet** — the app's `/api/experimental/usage/limits` endpoint, polled every 5 minutes, every
+  minute near the limit, on window focus and on demand. The server half's RPC is the fallback on
+  builds without that route.
 - **Local sessions** — `/api/experimental/session/stats` for the selected range (All / 30d / 7d)
   and `/api/session` for session times. Re-read on every open and stamped "Session stats as of
   9:41 PM"; a range change reuses a read under five minutes old. Sessions counts roots only
@@ -112,7 +116,8 @@ reading is drawn as a dot.
   the card's sparklines and the chart's measured line.
 
 Nothing leaves the machine. The plugin makes no outbound request of its own; the only external
-link is **Manage plan**, which opens `https://opencode.ai/console` in your browser.
+link is **Manage plan**, which opens your workspace's console page (or
+`https://opencode.ai/console`) in your browser.
 
 ## Settings
 
@@ -146,15 +151,16 @@ node test.cjs
 `test.cjs` loads `init.js` in a VM with a fake host and checks the cache, the retry backoff, the
 RPC fallback, the popover and dialog paths, the embedded-browser fallback, alerts, history, the
 chart scale, the pace wording, the dashboard's figures, ranges, heatmap and models, settings, the
-clock format and the commands — 91 checks, no dependencies. CI runs the same two commands.
+clock format and the commands — 100 checks, no dependencies. CI runs the same two commands.
 
 Files: `init.js` (the window half), `plugin.toml` (manifest), `icons/` (the ring, spinner and
 small glyphs), `test.cjs` (the harness), `docs/` (this project's GitHub Pages site).
 
 ## Troubleshooting
 
-**No `GO` badge.** The server half is missing or the app has not restarted since you added it; or
-the plugin is disabled in Settings › Plugins.
+**No `GO` badge.** The app is not signed in to OpenCode Go, or the plugin is disabled in
+Settings › Plugins, or Rune has not restarted since you enabled it. The server half is not the
+cause: it is optional.
 
 **`GO ?` or `GO !`.** `?` means the RPC failed, `!` means the wallet read failed. With a cached
 snapshot the numbers stay and the card shows the reason. Both retry with backoff.

@@ -354,6 +354,7 @@
         <ul class="facts">
           <li>Rune 1.15+</li>
           <li>MIT</li>
+          <li>No extra plugin</li>
           <li>No credentials read</li>
         </ul>
     </div>
@@ -430,24 +431,23 @@
           <p class="eyebrow">Install</p>
           <h2>Three steps, no build.</h2>
         </div>
-        <p>A folder in Rune's plugin directory and one line in your OpenCode config. The plugin is plain JavaScript; nothing to compile.</p>
+        <p>A folder in Rune's plugin directory. Plain JavaScript, nothing to compile, and no second plugin to install.</p>
       </div>
 
       <div class="install-grid">
         <ol class="steps">
           <li class="reveal">
-            <h3>Add the server half</h3>
-            <p>This window plugin never reads a credential. The server plugin <code>@rizal72/oc-budget</code> reads the wallet and answers its RPC.</p>
-            <p>Add it to the plugin list in <code>~/.config/opencode/opencode.json</code>:</p>
-            <pre><code>"plugins": [<b>"@rizal72/oc-budget"</b>]</code></pre>
-          </li>
-          <li class="reveal">
-            <h3>Clone the window half</h3>
-            <p>Into Rune's plugins folder for your system:</p>
+            <h3>Clone it</h3>
+            <p>Into Rune's plugins folder for your system. The app reports your Go windows itself, so nothing else is required.</p>
           </li>
           <li class="reveal">
             <h3>Restart and enable</h3>
             <p>Rune asks <strong>“Enable plugin ‘Go budget’?”</strong> the first time it sees the plugin. Choose <strong>Enable</strong>. The <code>GO</code> badge appears in the session header.</p>
+          </li>
+          <li class="reveal">
+            <h3>Optional: the server half</h3>
+            <p>Only for the Zen credit. This window half reads the app's own limits first and falls back to <code>@rizal72/oc-budget</code>'s RPC if it is installed. Add it in <code>~/.config/opencode/opencode.json</code>:</p>
+            <pre><code>"plugins": [<b>"@rizal72/oc-budget"</b>]</code></pre>
           </li>
         </ol>
 
@@ -487,8 +487,8 @@
       <div class="sources">
         <div class="source reveal">
           <h3>The wallet</h3>
-          <p>The server half's <code>budget.snapshot</code> RPC: the three Go windows, their reset times and the Zen balance.</p>
-          <span>Polled every 5 minutes · every minute near the limit</span>
+          <p>The app's own <code>/api/experimental/usage/limits</code>: the three Go windows and their reset times. The <code>oc-budget</code> RPC is the fallback if it is installed.</p>
+          <span>No second plugin · polled every 5 minutes</span>
         </div>
         <div class="source reveal">
           <h3>Your sessions</h3>
@@ -580,7 +580,7 @@
         <div>
           <details class="reveal">
             <summary>No GO badge appeared.</summary>
-            <p>Either the server plugin is missing and the app has not restarted since you added it, or this plugin is disabled in Settings › Plugins. The plugin also needs contract 1.15 or newer.</p>
+            <p>The app is not signed in to OpenCode Go, or this plugin is disabled in Settings › Plugins, or Rune has not restarted since you enabled it. The server half is optional and not the cause. The plugin needs contract 1.15 or newer.</p>
           </details>
           <details class="reveal">
             <summary>What do <code>GO ?</code> and <code>GO !</code> mean?</summary>

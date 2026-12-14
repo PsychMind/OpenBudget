@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0
+
+- No second plugin needed: the window half reads the app's own
+  `/api/experimental/usage/limits` for the Go windows, and keeps the `budget.snapshot` RPC as a
+  fallback for builds without that route or for the Zen credit.
+- Manage opens the workspace's own console page when the app reports one.
+
 ## 2.4.0
 
 - The dashboard opens from the composer and titlebar pills: an Overview page with the month's

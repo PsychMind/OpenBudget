@@ -16,6 +16,17 @@ const high = { ok: true, status: 200, json: { output: { at: Date.now(), go: {
   weekly: { status: "ok", percent: 91, resetsAt: new Date(Date.now() + 12 * 3600e3).toISOString() },
   monthly: { status: "ok", percent: 31, resetsAt: new Date(Date.now() + 22 * 86400e3).toISOString() },
 } } } };
+const limitsFixture = {
+  data: {
+    workspace: { usageURL: "https://opencode.ai/console/org_test/activity/overview" },
+    go: {
+      rolling: { percent: 2, limited: false, resetsAt: Date.now() + 3600e3 },
+      weekly: { percent: 63, limited: false, resetsAt: Date.now() + 12 * 3600e3 },
+      monthly: { percent: 31, limited: false, resetsAt: Date.now() + 22 * 86400e3 },
+    },
+    budgets: [],
+  },
+};
 const statsFixture = {
   data: {
     range: { from: 0, to: Date.now() },
@@ -112,6 +123,28 @@ function boot(responder, options = {}) {
         RpcAsync: async (id, method, input, opts) => { calls.rpc.push([id, method, input, opts]); return responder("rpc", calls.rpc.length, input); },
         RequestAsync: async (method, pathname, body, opts) => {
           calls.request.push([method, pathname, body, opts]);
+          if (String(pathname).startsWith("/api/experimental/usage/limits")) {
+            if (!options.limits) return { ok: false, status: 404, text: "" };
+            if (options.limits === "noplan") {
+              return {
+                ok: true,
+                status: 200,
+                json: {
+                  data: {
+                    workspace: { usageURL: "https://opencode.ai/console/org_test/activity/overview" },
+                    go: null,
+                    budgets: [],
+                  },
+                },
+              };
+            }
+            if (options.limits === "limited") {
+              const clone = JSON.parse(JSON.stringify(limitsFixture));
+              clone.data.go.rolling = { percent: 20, limited: true, resetsAt: Date.now() + 3600e3 };
+              return { ok: true, status: 200, json: clone };
+            }
+            return { ok: true, status: 200, json: limitsFixture };
+          }
           if (String(pathname).startsWith("/api/experimental/session/stats")) {
             if (options.statsFails) return { ok: false, status: 500, text: "" };
             return { ok: true, status: 200, json: statsFixture };
@@ -216,7 +249,10 @@ const settleSpin = (calls) => {
     return good;
   });
   await tick();
-  check("B falls back to RequestAsync", b.calls.request.length === 1 && b.calls.request[0][1] === "/api/rpc/budget/snapshot");
+  check(
+    "B falls back to RequestAsync",
+    b.calls.request.some(([method, pathname]) => pathname === "/api/rpc/budget/snapshot"),
+  );
   check("B still shows GO 30%", b.render() && b.render().args[1][1].args[0].text === "GO 30%");
 
   // C. no Go plan: no widget, normal cadence
@@ -607,6 +643,52 @@ const settleSpin = (calls) => {
     "N5 a refused read says why the figures are missing",
     dashText(n5dash).some((text) => text.startsWith("This build of the app does not expose")),
   );
+
+  // P. the app's own limits endpoint carries the Go windows; no server plugin is needed
+  const p = boot(() => {
+    throw new Error("the RPC must not be called");
+  }, { limits: true });
+  await tick();
+  check("P shows the app's numbers", p.render() && p.render().args[1][1].args[0].text === "GO 31%");
+  check("P never asks the server plugin", p.calls.rpc.length === 0);
+  check(
+    "P reads the limits endpoint",
+    p.calls.request.some(([method, pathname]) => pathname === "/api/experimental/usage/limits"),
+  );
+  check(
+    "P stamps an ISO reset",
+    typeof p.store.data.snapshot.go.monthly.resetsAt === "string" &&
+      p.store.data.snapshot.go.monthly.resetsAt.endsWith("Z"),
+  );
+  check(
+    "P feeds the model meter",
+    p.calls.goUsage.some((g) => g && g.monthly && g.monthly.percent === 31),
+  );
+  const pcard = p.calls.popovers[0].render(p.view, {});
+  const pmanage = buttonText(pcard, "Manage");
+  if (pmanage) await pmanage.args[0].onPress();
+  check(
+    "P Manage opens the workspace page",
+    p.calls.externals[0] === "https://opencode.ai/console/org_test/activity/overview",
+  );
+
+  // P2. the app's limited flag wins over the percentage
+  const p2 = boot(() => {
+    throw new Error("no");
+  }, { limits: "limited" });
+  await tick();
+  check(
+    "P2 a limited window reaches the meter",
+    p2.calls.goUsage.some((g) => g && g.rolling && g.rolling.limited === true),
+  );
+
+  // P3. signed in with no Go plan
+  const p3 = boot(() => {
+    throw new Error("no");
+  }, { limits: "noplan" });
+  await tick();
+  check("P3 no plan draws no badge", p3.render() === null);
+  check("P3 no plan clears the meter", p3.calls.goUsage[p3.calls.goUsage.length - 1] === null);
 
   console.log(failures ? "\n" + failures + " check(s) failed" : "\nall checks passed");
   process.exitCode = failures ? 1 : 0;

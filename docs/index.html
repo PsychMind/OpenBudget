@@ -161,6 +161,7 @@
   .release-line a { color: var(--muted); text-decoration: none; }
   .release-line a:hover { color: var(--ink); }
   .release-line [data-downloads] { color: var(--green); }
+  .release-line img { display: block; opacity: 0.9; }
 
   .download-card {
     display: flex; gap: 18px; align-items: center; justify-content: space-between;
@@ -388,6 +389,11 @@
         <p class="release-line">
           <a data-release-link href="https://github.com/PsychMind/OpenBudget/releases/latest">Latest release</a>
           <span aria-hidden="true">·</span>
+          <img
+            data-download-badge
+            src="https://img.shields.io/github/downloads/PsychMind/OpenBudget/total?style=flat&labelColor=101214&color=8be28b&label=downloads"
+            alt="Total downloads"
+            height="18">
           <span data-downloads hidden></span>
         </p>
     </div>
@@ -696,9 +702,11 @@
         releaseLink.textContent = "Latest " + latest.tag_name;
       }
       const count = document.querySelector("[data-downloads]");
+      const badge = document.querySelector("[data-download-badge]");
       if (count) {
         count.textContent = total === 0 ? "no downloads yet" : total.toLocaleString() + (total === 1 ? " download" : " downloads");
         count.hidden = false;
+        if (badge) badge.hidden = true;
       }
     } catch {
       // The static "Latest release" link still works.

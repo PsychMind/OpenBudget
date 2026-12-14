@@ -8,7 +8,8 @@ own sessions into one honest picture.
 
 [![test](https://github.com/PsychMind/OpenBudget/actions/workflows/test.yml/badge.svg)](https://github.com/PsychMind/OpenBudget/actions/workflows/test.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-8be28b.svg)](LICENSE)
-[![version](https://img.shields.io/badge/version-2.5.0-a78bfa.svg)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-2.5.1-a78bfa.svg)](CHANGELOG.md)
+[![downloads](https://img.shields.io/github/downloads/PsychMind/OpenBudget/total?color=8be28b)](https://github.com/PsychMind/OpenBudget/releases)
 
 ![The dashboard's Overview page](docs/img/dashboard.png)
 
@@ -45,7 +46,17 @@ own sessions into one honest picture.
 
 ## Install
 
-**1. Clone it into Rune's plugins folder:**
+**Download the zip** — [`go-budget.zip`](https://github.com/PsychMind/OpenBudget/releases/latest/download/go-budget.zip)
+from the latest release — and unzip it into Rune's plugins folder:
+
+| System | Plugins folder |
+| --- | --- |
+| macOS | `~/Library/Application Support/rune-opencode/plugins/` |
+| Linux | `~/.config/rune-opencode/plugins/` |
+| Windows | `%APPDATA%\rune-opencode\plugins\` |
+
+The archive contains an `oc-budget-rune` folder with `plugin.toml` at its root. Or clone it
+instead:
 
 ```sh
 # macOS
@@ -60,9 +71,7 @@ git clone https://github.com/PsychMind/OpenBudget.git \
 git clone https://github.com/PsychMind/OpenBudget.git "$env:APPDATA\rune-opencode\plugins\OpenBudget"
 ```
 
-The folder must contain `plugin.toml`; its name does not matter.
-
-**2. Restart Rune and enable it.** Rune asks **"Enable plugin 'Go budget'?"** the first time it
+**Restart Rune and enable it.** Rune asks **"Enable plugin 'Go budget'?"** the first time it
 sees the plugin (or after its files change) — choose **Enable**. If the `GO` badge does not
 appear, open Settings › Plugins and check that **Go budget** is enabled.
 
@@ -81,7 +90,8 @@ That is the whole install. The server half is optional — add it to the plugin 
 cd "$HOME/Library/Application Support/rune-opencode/plugins/OpenBudget" && git pull
 ```
 
-Restart Rune; if the envelope changed it asks you to enable the plugin again.
+Restart Rune; if the envelope changed it asks you to enable the plugin again. A downloaded
+copy is updated the same way: replace the folder with the new release's.
 
 ## The dashboard
 

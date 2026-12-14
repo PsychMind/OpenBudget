@@ -150,6 +150,33 @@
   .facts li { display: inline-flex; align-items: center; gap: 8px; }
   .facts li + li::before { content: "·"; color: var(--faint); }
 
+  .release-line {
+    margin: 14px 0 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+    display: flex; align-items: center; gap: 8px; justify-content: center;
+  }
+  .release-line a { color: var(--muted); text-decoration: none; }
+  .release-line a:hover { color: var(--ink); }
+  .release-line [data-downloads] { color: var(--green); }
+
+  .download-card {
+    display: flex; gap: 18px; align-items: center; justify-content: space-between;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 16px 18px;
+    background: linear-gradient(120deg, rgba(139,226,139,0.07), rgba(255,255,255,0.015));
+    margin-bottom: 6px;
+  }
+  @media (max-width: 560px) { .download-card { flex-direction: column; align-items: flex-start; } }
+  .download-card strong { font-size: 14.5px; }
+  .download-card p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .download-card .btn { white-space: nowrap; }
+  .or { display: flex; align-items: center; gap: 12px; margin: 18px 0 6px; color: var(--faint); font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .or::before, .or::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+
   /* ---- screenshots ---- */
   .stage { position: relative; }
   .stage::before {
@@ -339,12 +366,13 @@
         <h1>Know how much Go you have <em>left</em>.</h1>
         <p class="lede">
           A usage ring in the header, a card on click, and a dashboard that turns your wallet and
-          your own sessions into one honest picture. Nothing leaves the machine.
+          your own sessions into one honest picture. Download the zip, drop it in, enable it —
+          nothing leaves the machine.
         </p>
         <div class="cta">
-          <a class="btn btn-primary" href="#install">
-            Install
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <a class="btn btn-primary" data-download href="https://github.com/PsychMind/OpenBudget/releases/latest">
+            Download
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
           <a class="btn btn-ghost" href="https://github.com/PsychMind/OpenBudget">
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.19c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
@@ -357,6 +385,11 @@
           <li>No extra plugin</li>
           <li>No credentials read</li>
         </ul>
+        <p class="release-line">
+          <a data-release-link href="https://github.com/PsychMind/OpenBudget/releases/latest">Latest release</a>
+          <span aria-hidden="true">·</span>
+          <span data-downloads hidden></span>
+        </p>
     </div>
 
     <div class="stage hero-shot">
@@ -437,8 +470,8 @@
       <div class="install-grid">
         <ol class="steps">
           <li class="reveal">
-            <h3>Clone it</h3>
-            <p>Into Rune's plugins folder for your system. The app reports your Go windows itself, so nothing else is required.</p>
+            <h3>Download it</h3>
+            <p>Grab <code>go-budget.zip</code> from the latest release and unzip it into Rune's plugins folder, or clone below. The app reports your Go windows itself, so nothing else is required.</p>
           </li>
           <li class="reveal">
             <h3>Restart and enable</h3>
@@ -452,6 +485,16 @@
         </ol>
 
         <div class="reveal">
+          <div class="download-card">
+            <div>
+              <strong>Download the zip</strong>
+              <p>Unzip it into Rune's plugins folder — it contains the <code>oc-budget-rune</code> folder and everything in it.</p>
+            </div>
+            <a class="btn btn-primary" data-download href="https://github.com/PsychMind/OpenBudget/releases/latest">go-budget.zip</a>
+          </div>
+
+          <div class="or"><span>or clone</span></div>
+
           <div class="copybar">
             <pre><code id="clone">git clone https://github.com/PsychMind/OpenBudget.git "$HOME/Library/Application Support/rune-opencode/plugins/OpenBudget"</code></pre>
             <button class="copy" type="button" data-copy="clone">Copy</button>
@@ -625,6 +668,42 @@
   } else {
     document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
   }
+
+  // Release version and download totals, straight from the GitHub API.
+  (async () => {
+    try {
+      const res = await fetch("https://api.github.com/repos/PsychMind/OpenBudget/releases?per_page=30", {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      if (!res.ok) return;
+      const releases = await res.json();
+      if (!Array.isArray(releases) || !releases.length) return;
+      const total = releases.reduce(
+        (sum, release) =>
+          sum + (release.assets || []).reduce((n, asset) => n + (asset.download_count || 0), 0),
+        0,
+      );
+      const latest = releases[0];
+      const zip = (latest.assets || []).find((asset) => asset.name === "go-budget.zip");
+      if (zip) {
+        document.querySelectorAll("[data-download]").forEach((link) => {
+          link.href = zip.browser_download_url;
+        });
+      }
+      const releaseLink = document.querySelector("[data-release-link]");
+      if (releaseLink && latest.html_url) {
+        releaseLink.href = latest.html_url;
+        releaseLink.textContent = "Latest " + latest.tag_name;
+      }
+      const count = document.querySelector("[data-downloads]");
+      if (count) {
+        count.textContent = total === 0 ? "no downloads yet" : total.toLocaleString() + (total === 1 ? " download" : " downloads");
+        count.hidden = false;
+      }
+    } catch {
+      // The static "Latest release" link still works.
+    }
+  })();
 
   // Copy the clone command.
   document.querySelectorAll("[data-copy]").forEach((button) => {

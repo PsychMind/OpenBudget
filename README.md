@@ -65,11 +65,63 @@ git clone https://github.com/PsychMind/OpenBudget.git \
 git clone https://github.com/PsychMind/OpenBudget.git "$env:APPDATA\rune-opencode\plugins\OpenBudget"
 ```
 
+**Or run one command.**
+
+```sh
+# macOS
+mkdir -p "$HOME/Library/Application Support/rune-opencode/plugins" &&
+  curl -L https://github.com/PsychMind/OpenBudget/releases/latest/download/openbudget.zip -o /tmp/openbudget.zip &&
+  unzip -o /tmp/openbudget.zip -d "$HOME/Library/Application Support/rune-opencode/plugins"
+```
+
+```sh
+# Linux
+mkdir -p ~/.config/rune-opencode/plugins &&
+  curl -L https://github.com/PsychMind/OpenBudget/releases/latest/download/openbudget.zip -o /tmp/openbudget.zip &&
+  unzip -o /tmp/openbudget.zip -d ~/.config/rune-opencode/plugins
+```
+
+```powershell
+# Windows (PowerShell)
+$dir = "$env:APPDATA\rune-opencode\plugins"; New-Item -ItemType Directory -Force $dir | Out-Null
+Invoke-WebRequest "https://github.com/PsychMind/OpenBudget/releases/latest/download/openbudget.zip" -OutFile "$env:TEMP\openbudget.zip"
+Expand-Archive -Force "$env:TEMP\openbudget.zip" $dir
+```
+
+With the GitHub CLI: `gh repo clone PsychMind/OpenBudget "<plugins folder>/OpenBudget"`.
+
 **Restart Rune and enable it.** Rune asks **"Enable plugin 'OpenBudget'?"** the first time it
 sees the plugin (or after its files change) — choose **Enable**. If the `GO` badge does not
 appear, open Settings › Plugins and check that **OpenBudget** is enabled.
 
+### Ask an AI to install it
+
+Paste this into OpenCode, Claude Code, Cursor, or any agent with shell access:
+
+```text
+Install the OpenBudget plugin for OpenCode (Rune) on this computer.
+
+1. Download https://github.com/PsychMind/OpenBudget/releases/latest/download/openbudget.zip
+2. Unzip it into Rune's plugins directory, creating the folder if it does not exist:
+   macOS:   ~/Library/Application Support/rune-opencode/plugins/
+   Linux:   ~/.config/rune-opencode/plugins/
+   Windows: %APPDATA%\rune-opencode\plugins\
+   The result must be .../plugins/OpenBudget/plugin.toml.
+3. If the download fails, clone https://github.com/PsychMind/OpenBudget.git into that folder instead.
+4. Restart OpenCode (Rune). When it asks "Enable plugin 'OpenBudget'?", choose Enable.
+
+Do not modify any other plugin or configuration file.
+```
+
 That is the whole install: the plugin reads the app's own limits and needs nothing else.
+
+### Other ways to install
+
+- **Zip** — `openbudget.zip` from the latest release, unzipped into the plugins folder.
+- **One command** — the curl + unzip lines above for macOS, Linux or Windows.
+- **Git** — `git clone https://github.com/PsychMind/OpenBudget.git <plugins folder>/OpenBudget`.
+- **GitHub CLI** — `gh repo clone PsychMind/OpenBudget <plugins folder>/OpenBudget`.
+- **Ask an AI** — paste the prompt above and let the agent do it.
 
 ### Updating
 

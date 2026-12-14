@@ -278,6 +278,19 @@
   }
   .copy:hover { background: #1b1f23; }
 
+  .ai-card {
+    margin-top: 34px;
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    border-radius: var(--r);
+    padding: 20px;
+    background: linear-gradient(120deg, rgba(167, 139, 250, 0.07), rgba(255, 255, 255, 0.012));
+  }
+  .ai-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 12px; }
+  .ai-head strong { font-size: 15px; }
+  .ai-head p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+  .ai-card pre { margin: 0; white-space: pre-wrap; }
+  .ai-card code { font-size: 12px; line-height: 1.65; color: #d6ded9; }
+
   /* ---- data ---- */
   .sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
   @media (max-width: 820px) { .sources { grid-template-columns: 1fr; } }
@@ -490,7 +503,7 @@
           <div class="download-card">
             <div>
               <strong>Download the zip</strong>
-              <p>Unzip it into Rune's plugins folder — it contains the <code>OpenBudget</code> folder and everything in it.</p>
+              <p>Unzip it into Rune's plugins folder: <code>~/Library/Application Support/rune-opencode/plugins/</code> on macOS, <code>~/.config/rune-opencode/plugins/</code> on Linux, <code>%APPDATA%\rune-opencode\plugins\</code> on Windows. It contains the <code>OpenBudget</code> folder.</p>
             </div>
             <a class="btn btn-primary" data-download href="https://github.com/PsychMind/OpenBudget/releases/latest">openbudget.zip</a>
           </div>
@@ -514,7 +527,48 @@
           <pre><code>git clone https://github.com/PsychMind/OpenBudget.git "$env:APPDATA\rune-opencode\plugins\OpenBudget"</code></pre>
 
           <p class="os-note">The folder must contain <code>plugin.toml</code>; its name does not matter. Update with <code>git pull</code> and restart.</p>
+
+          <div class="or"><span>or one command</span></div>
+
+          <span class="os">macOS</span>
+          <pre><code>mkdir -p "$HOME/Library/Application Support/rune-opencode/plugins" &amp;&amp; \
+  curl -L https://github.com/PsychMind/OpenBudget/releases/latest/download/openbudget.zip -o /tmp/openbudget.zip &amp;&amp; \
+  unzip -o /tmp/openbudget.zip -d "$HOME/Library/Application Support/rune-opencode/plugins"</code></pre>
+
+          <span class="os">Linux</span>
+          <pre><code>mkdir -p ~/.config/rune-opencode/plugins &amp;&amp; \
+  curl -L https://github.com/PsychMind/OpenBudget/releases/latest/download/openbudget.zip -o /tmp/openbudget.zip &amp;&amp; \
+  unzip -o /tmp/openbudget.zip -d ~/.config/rune-opencode/plugins</code></pre>
+
+          <span class="os">Windows · PowerShell</span>
+          <pre><code>$dir = "$env:APPDATA\rune-opencode\plugins"; New-Item -ItemType Directory -Force $dir | Out-Null
+Invoke-WebRequest "https://github.com/PsychMind/OpenBudget/releases/latest/download/openbudget.zip" -OutFile "$env:TEMP\openbudget.zip"
+Expand-Archive -Force "$env:TEMP\openbudget.zip" $dir</code></pre>
+
+          <p class="os-note">With the GitHub CLI: <code>gh repo clone PsychMind/OpenBudget "&lt;plugins folder&gt;/OpenBudget"</code>.</p>
         </div>
+      </div>
+
+      <div class="ai-card reveal">
+        <div class="ai-head">
+          <div>
+            <strong>Or ask your AI agent</strong>
+            <p>Paste this into OpenCode, Claude Code, Cursor, or any agent with shell access.</p>
+          </div>
+          <button class="copy" type="button" data-copy="ai-prompt">Copy</button>
+        </div>
+        <pre id="ai-prompt"><code>Install the OpenBudget plugin for OpenCode (Rune) on this computer.
+
+1. Download https://github.com/PsychMind/OpenBudget/releases/latest/download/openbudget.zip
+2. Unzip it into Rune's plugins directory, creating the folder if it does not exist:
+   macOS:   ~/Library/Application Support/rune-opencode/plugins/
+   Linux:   ~/.config/rune-opencode/plugins/
+   Windows: %APPDATA%\rune-opencode\plugins\
+   The result must be .../plugins/OpenBudget/plugin.toml.
+3. If the download fails, clone https://github.com/PsychMind/OpenBudget.git into that folder instead.
+4. Restart OpenCode (Rune). When it asks "Enable plugin 'OpenBudget'?", choose Enable.
+
+Do not modify any other plugin or configuration file.</code></pre>
       </div>
     </div>
   </section>

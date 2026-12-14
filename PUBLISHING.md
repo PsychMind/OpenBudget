@@ -18,7 +18,7 @@ repository's name.
 ```sh
 git init -b main
 git add -A
-git commit -m "Go budget 2.4.0"
+git commit -m "OpenBudget 2.6.0"
 git remote add origin git@github.com:PsychMind/OpenBudget.git
 git push -u origin main
 ```

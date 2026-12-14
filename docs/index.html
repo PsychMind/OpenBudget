@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Go budget — OpenCode Go usage for Rune</title>
+<title>OpenBudget — OpenCode Go usage for Rune</title>
 <meta name="description" content="A Rune plugin that keeps your OpenCode Go allowance in sight: a usage ring in the header, a card on click, and a dashboard with a monthly forecast, your session figures and a model breakdown.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#08090a">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="Go budget — OpenCode Go usage for Rune">
+<meta property="og:title" content="OpenBudget — OpenCode Go usage for Rune">
 <meta property="og:description" content="A usage ring in the header, a card on click, and a dashboard that turns your wallet and your sessions into one honest picture.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://psychmind.github.io/OpenBudget/img/dashboard.png">
@@ -341,14 +341,14 @@
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="Go budget, home">
+    <a class="brand" href="#top" aria-label="OpenBudget, home">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#g)"/>
         <circle cx="12" cy="12" r="6.2" stroke="#fff" stroke-opacity=".3" stroke-width="2.2"/>
         <path d="M12 5.8a6.2 6.2 0 0 1 6.2 6.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
         <defs><linearGradient id="g" x1="2" y1="2" x2="22" y2="22"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#6d5bd0"/></linearGradient></defs>
       </svg>
-      Go budget <span>Rune plugin</span>
+      OpenBudget <span>Rune plugin</span>
     </a>
     <nav class="nav" aria-label="Sections">
       <a href="#features">Features</a>
@@ -401,7 +401,7 @@
     <div class="stage hero-shot">
       <figure class="frame" style="margin:0">
         <div class="frame-top"><i></i><i></i><i></i><span>Overview</span></div>
-        <img src="img/dashboard.png" width="1760" height="1352" alt="The Go budget dashboard: a monthly usage chart with measured, estimated and forecast segments, six session figures and a contribution grid.">
+        <img src="img/dashboard.png" width="1760" height="1352" alt="The OpenBudget dashboard: a monthly usage chart with measured, estimated and forecast segments, six session figures and a contribution grid.">
       </figure>
       <img class="float-pop" src="img/popover.png" width="646" height="902" alt="The compact card: the 5-hour, weekly and monthly windows with meters, reset times and pace lines.">
     </div>
@@ -468,25 +468,20 @@
       <div class="section-head reveal">
         <div>
           <p class="eyebrow">Install</p>
-          <h2>Three steps, no build.</h2>
+          <h2>Two steps, no build.</h2>
         </div>
-        <p>A folder in Rune's plugin directory. Plain JavaScript, nothing to compile, and no second plugin to install.</p>
+        <p>A folder in Rune's plugin directory. Plain JavaScript, nothing to compile, no second plugin.</p>
       </div>
 
       <div class="install-grid">
         <ol class="steps">
           <li class="reveal">
             <h3>Download it</h3>
-            <p>Grab <code>go-budget.zip</code> from the latest release and unzip it into Rune's plugins folder, or clone below. The app reports your Go windows itself, so nothing else is required.</p>
+            <p>Grab <code>openbudget.zip</code> from the latest release and unzip it into Rune's plugins folder, or clone below. The app reports your Go windows itself, so nothing else is required.</p>
           </li>
           <li class="reveal">
             <h3>Restart and enable</h3>
-            <p>Rune asks <strong>“Enable plugin ‘Go budget’?”</strong> the first time it sees the plugin. Choose <strong>Enable</strong>. The <code>GO</code> badge appears in the session header.</p>
-          </li>
-          <li class="reveal">
-            <h3>Optional: the server half</h3>
-            <p>Only for the Zen credit. This window half reads the app's own limits first and falls back to <code>@rizal72/oc-budget</code>'s RPC if it is installed. Add it in <code>~/.config/opencode/opencode.json</code>:</p>
-            <pre><code>"plugins": [<b>"@rizal72/oc-budget"</b>]</code></pre>
+            <p>Rune asks <strong>“Enable plugin ‘OpenBudget’?”</strong> the first time it sees the plugin. Choose <strong>Enable</strong>. The <code>GO</code> badge appears in the session header.</p>
           </li>
         </ol>
 
@@ -494,9 +489,9 @@
           <div class="download-card">
             <div>
               <strong>Download the zip</strong>
-              <p>Unzip it into Rune's plugins folder — it contains the <code>oc-budget-rune</code> folder and everything in it.</p>
+              <p>Unzip it into Rune's plugins folder — it contains the <code>OpenBudget</code> folder and everything in it.</p>
             </div>
-            <a class="btn btn-primary" data-download href="https://github.com/PsychMind/OpenBudget/releases/latest">go-budget.zip</a>
+            <a class="btn btn-primary" data-download href="https://github.com/PsychMind/OpenBudget/releases/latest">openbudget.zip</a>
           </div>
 
           <div class="or"><span>or clone</span></div>
@@ -536,7 +531,7 @@
       <div class="sources">
         <div class="source reveal">
           <h3>The wallet</h3>
-          <p>The app's own <code>/api/experimental/usage/limits</code>: the three Go windows and their reset times. The <code>oc-budget</code> RPC is the fallback if it is installed.</p>
+          <p>The app's own <code>/api/experimental/usage/limits</code>: the three Go windows and their reset times, straight from the app.</p>
           <span>No second plugin · polled every 5 minutes</span>
         </div>
         <div class="source reveal">
@@ -578,7 +573,7 @@
           <p class="eyebrow">Settings</p>
           <h2 style="margin-bottom:14px">Yours to tune.</h2>
           <p style="color:var(--muted); margin:0 0 22px">
-            Settings › Plugins › Go budget, or the gear on the card. Every switch changes what the
+            Settings › Plugins › OpenBudget, or the gear on the card. Every switch changes what the
             plugin draws; nothing else moves.
           </p>
           <table class="settings">
@@ -594,7 +589,7 @@
           </table>
         </div>
         <figure class="settings-shot reveal" style="margin:0">
-          <img src="img/settings.png" width="1408" height="1060" alt="The Go budget settings page: header marker, time format, composer and titlebar pills, model picker meter, usage history and pace estimate.">
+          <img src="img/settings.png" width="1408" height="1060" alt="The OpenBudget settings page: header marker, time format, composer and titlebar pills, usage history and pace estimate.">
         </figure>
       </div>
     </div>
@@ -628,7 +623,7 @@
         <div>
           <details class="reveal">
             <summary>No GO badge appeared.</summary>
-            <p>The app is not signed in to OpenCode Go, or this plugin is disabled in Settings › Plugins, or Rune has not restarted since you enabled it. The server half is optional and not the cause. The plugin needs contract 1.15 or newer.</p>
+            <p>The app is not signed in to OpenCode Go, or this plugin is disabled in Settings › Plugins, or Rune has not restarted since you enabled it. The plugin needs contract 1.15 or newer.</p>
           </details>
           <details class="reveal">
             <summary>What do <code>GO ?</code> and <code>GO !</code> mean?</summary>
@@ -647,7 +642,7 @@
 <footer>
   <div class="wrap">
     <div>
-      <strong style="color:var(--ink)">Go budget</strong> · MIT · unofficial, not affiliated with OpenCode
+      <strong style="color:var(--ink)">OpenBudget</strong> · MIT · unofficial, not affiliated with OpenCode
     </div>
     <div class="foot-links">
       <a href="https://github.com/PsychMind/OpenBudget">Repository</a>
@@ -690,7 +685,7 @@
         0,
       );
       const latest = releases[0];
-      const zip = (latest.assets || []).find((asset) => asset.name === "go-budget.zip");
+      const zip = (latest.assets || []).find((asset) => asset.name === "openbudget.zip");
       if (zip) {
         document.querySelectorAll("[data-download]").forEach((link) => {
           link.href = zip.browser_download_url;

@@ -1,6 +1,6 @@
-// Go budget — a Rune window half. It asks the oc-budget server plugin for its snapshot and puts
-// the subscription's three windows in the session header and the model picker's Go meter.
-// It never reads a credential: the server half already holds the wallets.
+// OpenBudget — a Rune window half. It reads the Go windows from the app's own limits endpoint,
+// puts them in the session header and above the composer, and draws the dashboard from the
+// app's local session statistics. It never reads a credential.
 const plugin = require("@opencode/plugin");
 const ui = require("@opencode/ui");
 
@@ -964,7 +964,7 @@ module.exports = plugin.defineWindow((ctx) => {
                 icon: "settings",
                 variant: "ghost",
                 size: "small",
-                label: "Open Go budget settings",
+                label: "Open OpenBudget settings",
                 onPress: openSettings,
             }),
         );
@@ -1043,7 +1043,7 @@ module.exports = plugin.defineWindow((ctx) => {
             return report(chrome);
         } catch (caught) {
             return ui.col({ gap: 6, pad: 16 }, [
-                ui.text("Go budget could not draw its card", {
+                ui.text("OpenBudget could not draw its card", {
                     size: 13,
                     weight: "semibold",
                     color: "status-danger",
@@ -2092,7 +2092,7 @@ module.exports = plugin.defineWindow((ctx) => {
                     icon: "settings",
                     variant: "ghost",
                     size: "small",
-                    label: "Open Go budget settings",
+                    label: "Open OpenBudget settings",
                     onPress: openSettings,
                 }),
             ]),
@@ -2313,7 +2313,7 @@ module.exports = plugin.defineWindow((ctx) => {
     if (typeof ctx.AddSettingsPage === "function") {
         ctx.AddSettingsPage({
             id: SETTINGS_PAGE,
-            title: "Go budget",
+            title: "OpenBudget",
             description: "The OpenCode Go subscription's windows and where they show.",
             icon: "window-analytics",
             entries: [
@@ -2516,7 +2516,7 @@ module.exports = plugin.defineWindow((ctx) => {
 
     ctx.AddCommand({
         id: "report",
-        title: "Go budget: usage",
+        title: "OpenBudget: usage",
         description: "The OpenCode Go subscription's windows",
         keywords: "go usage quota budget limits subscription",
         group: "Go",

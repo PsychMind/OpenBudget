@@ -1,6 +1,4 @@
-<!-- Before publishing: replace PsychMind (badges, clone commands, Pages URL, og:image) and PsychMind in plugin.toml. -->
-
-# Go budget · a Rune plugin for OpenCode Go
+# OpenBudget · a Rune plugin for OpenCode Go
 
 A window plugin for **OpenCode (Rune)** that keeps your Go subscription in sight: a usage ring in
 the session header, a compact card on click, and a full dashboard that turns your wallet and your
@@ -8,7 +6,7 @@ own sessions into one honest picture.
 
 [![test](https://github.com/PsychMind/OpenBudget/actions/workflows/test.yml/badge.svg)](https://github.com/PsychMind/OpenBudget/actions/workflows/test.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-8be28b.svg)](LICENSE)
-[![version](https://img.shields.io/badge/version-2.5.1-a78bfa.svg)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-2.6.0-a78bfa.svg)](CHANGELOG.md)
 [![downloads](https://img.shields.io/github/downloads/PsychMind/OpenBudget/total?color=8be28b)](https://github.com/PsychMind/OpenBudget/releases)
 
 ![The dashboard's Overview page](docs/img/dashboard.png)
@@ -35,18 +33,14 @@ own sessions into one honest picture.
 ## Requirements
 
 - **OpenCode (Rune)** with plugin contract **1.15** or newer, signed in to OpenCode Go. The app
-  reports the Go windows itself, so no second plugin is required.
-- Optionally, **[`@rizal72/oc-budget`](https://github.com/rizal72/opencode-plugins)**: this
-  window half reads the app's own limits first and only falls back to that server plugin's
-  `budget.snapshot` RPC when the route is missing. With it installed you also get the Zen
-  credit; without it everything else works.
+  reports the Go windows itself; there is no second plugin to install.
 - The dashboard's session figures come from the app's local
   `/api/experimental/session/stats` endpoint. On a build without it the card and the monthly
   forecast still work, and the figures say why they are empty.
 
 ## Install
 
-**Download the zip** — [`go-budget.zip`](https://github.com/PsychMind/OpenBudget/releases/latest/download/go-budget.zip)
+**Download the zip** — [`openbudget.zip`](https://github.com/PsychMind/OpenBudget/releases/latest/download/openbudget.zip)
 from the latest release — and unzip it into Rune's plugins folder:
 
 | System | Plugins folder |
@@ -55,7 +49,7 @@ from the latest release — and unzip it into Rune's plugins folder:
 | Linux | `~/.config/rune-opencode/plugins/` |
 | Windows | `%APPDATA%\rune-opencode\plugins\` |
 
-The archive contains an `oc-budget-rune` folder with `plugin.toml` at its root. Or clone it
+The archive contains an `OpenBudget` folder with `plugin.toml` at its root. Or clone it
 instead:
 
 ```sh
@@ -71,18 +65,11 @@ git clone https://github.com/PsychMind/OpenBudget.git \
 git clone https://github.com/PsychMind/OpenBudget.git "$env:APPDATA\rune-opencode\plugins\OpenBudget"
 ```
 
-**Restart Rune and enable it.** Rune asks **"Enable plugin 'Go budget'?"** the first time it
+**Restart Rune and enable it.** Rune asks **"Enable plugin 'OpenBudget'?"** the first time it
 sees the plugin (or after its files change) — choose **Enable**. If the `GO` badge does not
-appear, open Settings › Plugins and check that **Go budget** is enabled.
+appear, open Settings › Plugins and check that **OpenBudget** is enabled.
 
-That is the whole install. The server half is optional — add it to the plugin list in
-`~/.config/opencode/opencode.json` if you also want the Zen credit:
-
-```json
-{
-  "plugins": ["@rizal72/oc-budget"]
-}
-```
+That is the whole install: the plugin reads the app's own limits and needs nothing else.
 
 ### Updating
 
@@ -116,8 +103,7 @@ reading is drawn as a dot.
 ## Where the numbers come from
 
 - **Wallet** — the app's `/api/experimental/usage/limits` endpoint, polled every 5 minutes, every
-  minute near the limit, on window focus and on demand. The server half's RPC is the fallback on
-  builds without that route.
+  minute near the limit, on window focus and on demand.
 - **Local sessions** — `/api/experimental/session/stats` for the selected range (All / 30d / 7d)
   and `/api/session` for session times. Re-read on every open and stamped "Session stats as of
   9:41 PM"; a range change reuses a read under five minutes old. Sessions counts roots only
@@ -131,7 +117,7 @@ link is **Manage plan**, which opens your workspace's console page (or
 
 ## Settings
 
-Settings › Plugins › Go budget (or the gear on the card):
+Settings › Plugins › OpenBudget (or the gear on the card):
 
 | Setting | Values |
 | --- | --- |
@@ -140,7 +126,7 @@ Settings › Plugins › Go budget (or the gear on the card):
 | Composer pill | On, off |
 | Titlebar pill | On, off — shown only where the app draws a titlebar |
 | Usage history | On, off — the sparklines, the measured chart and the pace line |
-| Pace estimate | On, off — only the "at this rate" line |
+| Pace estimate | On, off — the dashboard forecast and the pace line |
 | Warning at | 50 / 60 / 75 / 85% |
 | Critical at | 85 / 90 / 95 / 100% |
 | Refresh interval | 1 to 30 minutes |
@@ -168,11 +154,10 @@ small glyphs), `test.cjs` (the harness), `docs/` (this project's GitHub Pages si
 ## Troubleshooting
 
 **No `GO` badge.** The app is not signed in to OpenCode Go, or the plugin is disabled in
-Settings › Plugins, or Rune has not restarted since you enabled it. The server half is not the
-cause: it is optional.
+Settings › Plugins, or Rune has not restarted since you enabled it.
 
-**`GO ?` or `GO !`.** `?` means the RPC failed, `!` means the wallet read failed. With a cached
-snapshot the numbers stay and the card shows the reason. Both retry with backoff.
+**`GO ?` or `GO !`.** `?` means the limits request failed, `!` means the wallet read failed.
+With a cached snapshot the numbers stay and the card shows the reason. Both retry with backoff.
 
 **The titlebar pill never appears.** Rune draws titlebar items only in windows that have a
 titlebar; this layout has none. The composer pill and the header button always work.
@@ -182,5 +167,5 @@ titlebar; this layout has none. The composer pill and the header button always w
 
 ## License
 
-MIT. The server half is [`@rizal72/oc-budget`](https://github.com/rizal72/opencode-plugins),
-also MIT, by its authors. This plugin is unofficial and not affiliated with OpenCode.
+MIT. If `@rizal72/oc-budget` happens to be installed, its snapshot is used as a quiet fallback;
+it is not required. This plugin is unofficial and not affiliated with OpenCode.

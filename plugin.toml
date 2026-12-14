@@ -1,6 +1,6 @@
 id = "oc-budget-rune"
-name = "Go budget"
-version = "2.5.1"
+name = "OpenBudget"
+version = "2.6.0"
 contract = "1.15"
 description = "Live OpenCode Go usage: pills, a dashboard with a monthly forecast, session figures, a contribution grid and a model breakdown, history, alerts and settings"
 entry = "init.js"

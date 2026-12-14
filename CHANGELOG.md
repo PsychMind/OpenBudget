@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.6.0
+
+- Renamed to OpenBudget. The plugin's id (`oc-budget-rune`), its settings and its stored data are
+  unchanged.
+- One download installs it: `openbudget.zip` drops an `OpenBudget` folder into Rune's plugins
+  directory. The `@rizal72/oc-budget` server half is no longer part of the install; it stays as a
+  quiet fallback if it happens to be present.
+
 ## 2.5.1
 
 - Pace estimate now also removes the dashboard forecast: its line, its legend entry and the

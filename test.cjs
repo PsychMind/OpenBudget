@@ -282,7 +282,7 @@ const settleSpin = (calls) => {
   );
   check("E card has a settings button", !!settingsButton);
   if (settingsButton) settingsButton.args[0].onPress();
-  check("E settings button opens the Go budget page", e.calls.settingsOpens[0] === "go-budget");
+  check("E settings button opens the OpenBudget page", e.calls.settingsOpens[0] === "go-budget");
   check("E settings button closes the popover", e.calls.open === false);
   const manage = buttonText(card, "Manage");
   check("E card has Manage", !!manage);
